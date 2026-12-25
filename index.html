@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100 Free Shop Tools + 100 Design Templates</title>
+<meta name="description" content="100 Free Shop Tools + 100 Design Templates — free tool/template for online shops.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f1220;color:#eef1ff}
+a{color:#8ab4ff}.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+.hero{background:linear-gradient(135deg,#6c3ce9,#e8437a);border-radius:20px;padding:28px 24px;margin-bottom:20px}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,5vw,40px)}.hero p{margin:4px 0;opacity:.92}
+.card{background:#1a1e33;border:1px solid #2a3052;border-radius:16px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;opacity:.85;margin:12px 0 4px}
+input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #39406b;background:#12162a;color:#fff;font-size:16px}
+button{background:linear-gradient(135deg,#6c3ce9,#e8437a);color:#fff;border:0;padding:12px 20px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin:14px 8px 0 0;min-height:44px}
+button.ghost{background:#262c4d}.out{white-space:pre-wrap;background:#12162a;border:1px solid #2a3052;border-radius:12px;padding:16px;margin-top:16px;line-height:1.55;min-height:60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{background:#1a1e33;border:1px solid #2a3052;border-radius:16px;padding:16px;text-decoration:none;color:#eef1ff;display:block}
+.tile:hover{border-color:#6c3ce9}.tile h3{margin:6px 0}.tile p{opacity:.8;font-size:14px;margin:0}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#262c4d;border-radius:999px;padding:3px 10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar input,.toolbar select{flex:1;min-width:160px;width:auto}
+img.design{width:100%;border-radius:12px;display:block}footer{opacity:.75;font-size:14px;margin-top:28px}
+canvas{max-width:270px;width:100%;border-radius:12px;margin-top:14px;display:block}
+</style></head><body><div class="wrap"><div class="hero"><h1>100 Free Shop Tools + 100 Design Templates</h1>
+<p>Captions, hooks, scripts, pricing calculators and editable designs for 10 shop niches. Free, no sign-up.</p>
+<p><strong>Want a product video like this? Trial video $4 — DM to start.</strong> Samples: youtube.com/@chibitinhbo</p></div>
+<div class="toolbar"><input id="q" type="search" placeholder="Search…">
+<select id="kind"><option value="">Tools + Designs</option><option value="tool">Tools only</option><option value="design">Designs only</option></select>
+<select id="niche"><option value="">All niches</option><option value="beauty">Skincare & Beauty</option><option value="fashion">Fashion & Clothing</option><option value="food">Food & Snacks</option><option value="home">Home & Living</option><option value="tech">Tech & Gadgets</option><option value="pet">Pet Supplies</option><option value="fitness">Fitness & Wellness</option><option value="travel">Travel Essentials</option><option value="baby">Baby & Kids</option><option value="auto">Car Accessories</option></select></div>
+<p id="count"></p><div class="grid" id="grid"></div>
+<div class="card" id="workspace" style="display:none"><h2 id="ws-title"></h2><div id="ws-body"></div></div>
+<footer>Want a product video like this? Trial video $4 — DM to start. Samples: youtube.com/@chibitinhbo</footer></div>
+<script>
+const INPUTS={
+ "caption-generator":[["product","Product name","text"],["benefit","Main benefit","text"],["price","Price / offer (optional)","text"]],
+ "hook-generator":[["product","Product name","text"],["pain","Customer pain point","text"]],
+ "price-calculator":[["cost","Product cost ($)","number"],["shipping","Shipping per order ($)","number"],["fee","Platform + payment fee (%)","number"],["margin","Target margin (%)","number"]],
+ "discount-calculator":[["price","Original price ($)","number"],["off","Discount (%)","number"],["qty","Bundle quantity","number"]],
+ "hashtag-generator":[["product","Product name","text"],["keyword","Extra keyword (optional)","text"]],
+ "script-generator":[["product","Product name","text"],["benefit","Main benefit","text"],["price","Price / offer (optional)","text"]],
+ "product-description":[["product","Product name","text"],["features","Key features (comma separated)","text"],["benefit","Main benefit","text"]],
+ "faq-generator":[["product","Product name","text"],["shipping","Shipping time","text"],["warranty","Warranty / returns","text"]],
+ "thumbnail-text":[["hook","Big hook text","text"],["price","Price / badge (optional)","text"]],
+ "promo-planner":[["product","Product name","text"],["offer","Offer (e.g. 30% off)","text"],["date","Sale start date","text"]]
+};
+const DEFAULTS={"price-calculator":{cost:8,shipping:2,fee:12,margin:40},"discount-calculator":{price:29,off:30,qty:3},
+ "faq-generator":{shipping:"2-4 business days",warranty:"30-day easy returns"},"promo-planner":{offer:"30% off",date:"this Friday"}};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return "$"+(Math.round(n*100)/100).toFixed(2)}
+function generate(type,niche,v){
+ const P=v.product||niche.sample,B=v.benefit||niche.benefits[0],pain=v.pain||niche.pains[0];
+ const tags=niche.tags.map(t=>"#"+t).join(" ");
+ if(type==="caption-generator")return [
+  `POV: you finally found ${P} ✨ ${B}, without the hassle. ${v.price?v.price+" — ":""}link in bio to shop! ${tags}`,
+  `Stop scrolling if ${pain} sounds familiar. ${P} was made for exactly that. Try it today 👇 ${tags}`,
+  `3 reasons everyone is switching to ${P}: 1) ${B} 2) ${niche.benefits[1]} 3) ${niche.keywords[0]} and easy to use. ${tags}`,
+  `Your sign to upgrade: ${P} is here ${v.price?"for "+v.price:""}. Small change, big difference. ${tags}`,
+  `We made ${P} for people who want ${B}. Questions? Comment below, we reply fast 💬 ${tags}`].join("\n\n———\n\n");
+ if(type==="hook-generator")return [
+  `Stop! If ${pain}, watch this.`,`Nobody talks about this ${niche.short.toLowerCase()} trick…`,
+  `I tried ${P} for 7 days. Here's what happened.`,`3 mistakes keeping you stuck with ${pain}.`,
+  `This $0 habit + ${P} = ${B}.`,`POV: ${B}, finally.`,`Don't buy another ${niche.keywords[0]} product until you see this.`,
+  `The ${niche.short.toLowerCase()} upgrade nobody regrets.`,`Watch till the end — the before/after is wild.`,
+  `If I had to start over, I'd buy ${P} first.`].map((h,i)=>(i+1)+". "+h).join("\n");
+ if(type==="price-calculator"){const c=+v.cost||0,s=+v.shipping||0,f=(+v.fee||0)/100,m=(+v.margin||0)/100;
+  if(f+m>=1)return "Fee % + margin % must be under 100%. Lower one of them.";
+  const price=(c+s)/(1-f-m),fee=price*f,profit=price-c-s-fee;
+  return `Suggested selling price: ${money(price)}\n\nBreakdown per order:\n• Product cost: ${money(c)}\n• Shipping: ${money(s)}\n• Platform/payment fees (${v.fee}%): ${money(fee)}\n• Your profit (${v.margin}% margin): ${money(profit)}\n\nTip: round to a charm price like ${money(Math.floor(price)+0.99)} and test for 7 days.`}
+ if(type==="discount-calculator"){const p=+v.price||0,o=(+v.off||0)/100,q=Math.max(1,+v.qty||1);
+  const sale=p*(1-o);return `Sale price: ${money(sale)} (you save ${money(p-sale)} per item)\nBundle of ${q}: ${money(sale*q)} instead of ${money(p*q)} — customer saves ${money((p-sale)*q)}\n\nCopy-paste badge: "${v.off}% OFF — today only"\nBundle headline: "Buy ${q}, save ${money((p-sale)*q)}"`}
+ if(type==="hashtag-generator"){const base=P.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ").filter(Boolean);
+  const prod=base.map(w=>"#"+w).concat(["#"+base.join("")]);
+  const disc=["#smallbusiness","#shopsmall","#musthave","#viralfinds","#tiktokmademebuyit","#amazonfinds","#giftideas","#dailyfinds"];
+  const kw=niche.keywords.map(k=>"#"+k.replace(/[^a-z0-9]/gi,""));
+  return `NICHE (use 8-10):\n${tags} ${kw.join(" ")}\n\nPRODUCT (use 3-5):\n${prod.join(" ")}${v.keyword?" #"+v.keyword.replace(/\s+/g,""):""}\n\nDISCOVERY (use 5-8):\n${disc.join(" ")}\n\nRule: 15-20 tags total, rotate weekly, never paste the identical block twice.`}
+ if(type==="script-generator")return `15-SECOND SCRIPT — ${P}
+0-3s HOOK (face/camera close): "Stop! If ${pain}, watch this."
+3-8s DEMO (show, don't tell): use ${P} on camera, one clear action.
+8-12s PROOF: before/after or result close-up. Voiceover: "${B}."
+12-15s CTA: "${v.price?v.price+" — ":""}link in bio, offer ends soon!"
+
+30-SECOND VERSION adds:
+15-22s: 2 extra benefits — ${niche.benefits[1]}; ${niche.benefits[2]}.
+22-27s: handle the #1 objection honestly.
+27-30s: repeat CTA + comment prompt: "Want the link? Comment YES."
+
+Filming notes: vertical 9:16, captions on, first frame = product in hand.`;
+ if(type==="product-description"){const feats=(v.features||niche.keywords.join(", ")).split(",").map(s=>s.trim()).filter(Boolean);
+  return `${P} — ${B.charAt(0).toUpperCase()+B.slice(1)}\n\nTired of ${pain}? ${P} helps you get ${B} with a simple, everyday design made for ${niche.name.toLowerCase()} lovers.\n\nWHY YOU'LL LOVE IT\n${feats.map(f=>"✓ "+f.charAt(0).toUpperCase()+f.slice(1)).join("\n")}\n✓ ${niche.benefits[1]}\n✓ ${niche.benefits[2]}\n\nHOW TO USE\n1. Unbox and set up in under a minute.\n2. Use daily as part of your routine.\n3. Enjoy ${B}.\n\nShips fast. Questions? Message us — a human replies.`}
+ if(type==="faq-generator")return [
+  [`How fast is shipping?`,`Orders ship within 24h and arrive in ${v.shipping||"2-4 business days"}. Tracking is sent by email.`],
+  [`Is ${P} good for beginners?`,`Yes — it was designed to be simple from day one, no learning curve.`],
+  [`What if it doesn't work for me?`,`You're covered by ${v.warranty||"30-day easy returns"}. Message us and we'll make it right.`],
+  [`How do I use ${P}?`,`Follow the 3-step guide in the box; most customers are set up in under a minute.`],
+  [`Is there a discount for bundles?`,`Yes — bundle pricing is shown on the product page and applied automatically.`],
+  [`Do you ship internationally?`,`We ship to most countries; delivery times vary by region at checkout.`],
+  [`How do I clean / maintain it?`,`Wipe with a soft cloth. Full care tips are included in the package.`],
+  [`Can I gift ${P}?`,`Absolutely — add a gift note at checkout, prices are never shown in the box.`]
+ ].map((qa,i)=>`Q${i+1}. ${qa[0]}\nA. ${qa[1]}`).join("\n\n");
+ if(type==="thumbnail-text"){const h=(v.hook||niche.benefits[0]).toUpperCase();
+  return `COVER TEXT OPTIONS (max 4 words, huge type):\n1. ${h}\n2. ${niche.short.toUpperCase()} GAME CHANGER\n3. STOP SCROLLING!\n4. BEFORE → AFTER\n5. ${v.price?esc(v.price).toUpperCase():"MUST HAVE"}\n\nThe PNG below uses option 1. Download it, then place your product photo behind the text in any editor.`}
+ if(type==="promo-planner"){const d=v.date||"this Friday",o=v.offer||"30% off";
+  return `7-DAY PROMO PLAN — ${P} (${o}, starts ${d})
+Day -3 TEASE: blurry/close-up photo, "Something's coming ${d}…" poll sticker.
+Day -2 EDUCATE: 15s demo video solving: ${pain}.
+Day -1 WAITLIST: "Comment YES for early access" + countdown sticker.
+Day 0 LAUNCH: hero post + story + pinned comment with link. Go live 20 min if you can.
+Day +1 PROOF: customer review / before-after repost.
+Day +2 FAQ: answer top 5 questions on camera, repeat offer.
+Day +3 LAST CALL: "Ends tonight" post, bundle push, thank-you story.
+
+Daily: reply to every comment within 1 hour; pin the best question.`}
+ return "";
+}
+function drawThumb(canvas,niche,hook,price){
+ const c=canvas.getContext("2d");canvas.width=1080;canvas.height=1920;
+ const g=c.createLinearGradient(0,0,1080,1920);g.addColorStop(0,niche.colors[0]);g.addColorStop(1,niche.colors[1]);
+ c.fillStyle=g;c.fillRect(0,0,1080,1920);
+ c.fillStyle=niche.colors[2];c.beginPath();c.arc(900,260,300,0,7);c.fill();
+ c.beginPath();c.arc(120,1700,240,0,7);c.fill();
+ c.fillStyle=niche.colors[3];c.textAlign="center";
+ const words=(hook||niche.benefits[0]).toUpperCase().split(" ");let lines=[],line="";
+ words.forEach(w=>{if((line+" "+w).trim().length>14){lines.push(line.trim());line=w}else line+=" "+w});lines.push(line.trim());
+ c.font="900 118px system-ui,sans-serif";
+ lines.slice(0,4).forEach((l,i)=>c.fillText(l,540,760+i*140));
+ if(price){c.fillStyle=niche.colors[2];const w=c.measureText(price).width+160;
+  c.beginPath();c.roundRect(540-w/2,1420,w,150,75);c.fill();
+  c.fillStyle="#fff";c.font="800 72px system-ui,sans-serif";c.fillText(price,540,1520)}
+ c.fillStyle=niche.colors[3];c.font="600 44px system-ui,sans-serif";
+ c.fillText(niche.name,540,1780);
+}
+function mountTool(el,type,niche){
+ const defs=DEFAULTS[type]||{};
+ el.innerHTML=INPUTS[type].map(([k,label,t])=>
+  `<label>${label}</label><input data-k="${k}" type="${t}" value="${esc(defs[k]!=null?defs[k]:(k==="product"?niche.sample:k==="benefit"?niche.benefits[0]:k==="pain"?niche.pains[0]:""))}">`).join("")
+  +`<button data-act="go">Generate</button><button class="ghost" data-act="copy">Copy result</button>`
+  +(type==="thumbnail-text"?`<button class="ghost" data-act="png">Download PNG</button><canvas></canvas>`:"")
+  +`<div class="out">Fill the fields and hit Generate.</div>`;
+ const out=el.querySelector(".out"),canvas=el.querySelector("canvas");
+ function run(){const v={};el.querySelectorAll("input").forEach(i=>v[i.dataset.k]=i.value.trim());
+  out.textContent=generate(type,niche,v);
+  if(canvas)drawThumb(canvas,niche,v.hook,v.price);return v}
+ el.querySelector('[data-act="go"]').onclick=run;
+ el.querySelector('[data-act="copy"]').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(out.textContent)};
+ const png=el.querySelector('[data-act="png"]');
+ if(png)png.onclick=()=>{run();const a=document.createElement("a");a.download="thumbnail-1080x1920.png";a.href=canvas.toDataURL("image/png");a.click()};
+ run();
+}
+function designSVG(niche,dtype){
+ const [bg1,bg2,accent,ink]=niche.colors,[,head,sub,cta,W,H]=dtype;
+ const cx=W/2,hy=Math.round(H*0.42);
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient></defs>
+<rect width="${W}" height="${H}" fill="url(#g)"/>
+<circle cx="${W-140}" cy="180" r="260" fill="${accent}" opacity="0.25"/>
+<circle cx="110" cy="${H-160}" r="200" fill="${accent}" opacity="0.18"/>
+<rect x="${cx-330}" y="${hy-330}" width="660" height="560" rx="36" fill="#ffffff" opacity="0.55"/>
+<text x="${cx}" y="${hy-190}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="700" letter-spacing="6" fill="${accent}">${niche.name.toUpperCase()}</text>
+<text x="${cx}" y="${hy-60}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${head.length>14?76:96}" font-weight="900" fill="${ink}">${head}</text>
+<text x="${cx}" y="${hy+30}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="44" fill="${ink}">${sub}</text>
+<text x="${cx}" y="${hy+130}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" fill="${ink}" opacity="0.75">Your product photo here</text>
+<rect x="${cx-220}" y="${H-300}" width="440" height="110" rx="55" fill="${accent}"/>
+<text x="${cx}" y="${H-228}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="46" font-weight="800" fill="#ffffff">${cta}</text>
+<text x="${cx}" y="${H-110}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" fill="${ink}" opacity="0.7">Your shop name • @yourshop</text>
+</svg>`;
+}
+
+const DATA={"niches": {"beauty": {"name": "Skincare & Beauty", "short": "Beauty", "colors": ["#fff1f5", "#ffd6e7", "#e8437a", "#3a1224"], "keywords": ["glow", "serum", "hydration", "gentle", "radiant skin"], "pains": ["dull, tired-looking skin", "dry patches by noon", "a 10-step routine you never finish"], "benefits": ["a fresher morning glow", "soft, hydrated skin", "a simple 2-minute routine"], "tags": ["skincare", "glowup", "beautytips", "selfcare", "skincareroutine"], "sample": "Vitamin C Glow Serum"}, "fashion": {"name": "Fashion & Clothing", "short": "Fashion", "colors": ["#f5f0ff", "#ddd0ff", "#6c3ce9", "#1e123d"], "keywords": ["fit", "fabric", "everyday style", "versatile", "comfortable"], "pains": ["outfits that look good online, not on you", "clothes you wear once", "nothing to wear, again"], "benefits": ["an outfit that works all day", "easy mix-and-match looks", "confidence in every photo"], "tags": ["ootd", "fashionfinds", "styleinspo", "outfitideas", "wardrobe"], "sample": "Oversized Everyday Tee"}, "food": {"name": "Food & Snacks", "short": "Food", "colors": ["#fff7e8", "#ffe3b3", "#e67e22", "#3d2408"], "keywords": ["crispy", "fresh", "homemade taste", "snack", "flavor"], "pains": ["boring snacks at 3pm", "cravings with nothing good nearby", "food that looks better than it tastes"], "benefits": ["a snack worth pausing for", "fresh flavor in every bite", "the office favorite"], "tags": ["foodie", "snacktime", "foodreview", "musttry", "yummy"], "sample": "Crispy Seaweed Snack"}, "home": {"name": "Home & Living", "short": "Home", "colors": ["#eefaf3", "#c9eed9", "#1e9e6a", "#0d2b1d"], "keywords": ["cozy", "organized", "space-saving", "calm", "practical"], "pains": ["clutter everywhere", "a room that never feels finished", "wasting 20 minutes looking for things"], "benefits": ["a calmer, tidier corner", "everything in its place", "a home that feels like a reset"], "tags": ["homedecor", "organization", "cozyhome", "homefinds", "smallspace"], "sample": "Foldable Storage Box"}, "tech": {"name": "Tech & Gadgets", "short": "Tech", "colors": ["#eaf2ff", "#c3d9ff", "#2563eb", "#0b1e3d"], "keywords": ["fast", "wireless", "battery", "smart", "compact"], "pains": ["battery dead by afternoon", "cables everywhere", "slow, laggy everyday tech"], "benefits": ["power that lasts the day", "a cleaner desk setup", "faster, smoother daily use"], "tags": ["techfinds", "gadgets", "desksetup", "techtok", "musthave"], "sample": "3-in-1 Wireless Charger"}, "pet": {"name": "Pet Supplies", "short": "Pets", "colors": ["#fff3e6", "#ffd9b8", "#d97706", "#38200a"], "keywords": ["happy pet", "gentle", "durable", "playtime", "healthy"], "pains": ["a bored pet at home alone", "fur on every surface", "toys destroyed in one day"], "benefits": ["a happier, calmer pet", "playtime that actually lasts", "less mess, more cuddles"], "tags": ["petsoftiktok", "doglover", "catlover", "petfinds", "happypet"], "sample": "Interactive Treat Toy"}, "fitness": {"name": "Fitness & Wellness", "short": "Fitness", "colors": ["#e8fdf7", "#b8f1dd", "#0d9488", "#062e2a"], "keywords": ["strength", "recovery", "home workout", "energy", "habit"], "pains": ["no time for the gym", "starting over every Monday", "sore, stiff mornings"], "benefits": ["15-minute workouts that stick", "stronger week by week", "energy without the crash"], "tags": ["fitnessjourney", "homeworkout", "wellness", "gymtok", "healthylifestyle"], "sample": "Resistance Band Set"}, "travel": {"name": "Travel Essentials", "short": "Travel", "colors": ["#e6f7ff", "#bdeaff", "#0284c7", "#082f49"], "keywords": ["lightweight", "carry-on", "organized", "trip-ready", "compact"], "pains": ["overpacked, overweight bags", "digging through your suitcase", "forgetting the one thing you need"], "benefits": ["pack in 10 minutes", "everything easy to find", "travel light, stress less"], "tags": ["travelhacks", "packingtips", "travelessentials", "wanderlust", "carryon"], "sample": "Compression Packing Cubes"}, "baby": {"name": "Baby & Kids", "short": "Baby", "colors": ["#fef6ff", "#f3d9ff", "#a855f7", "#2e1065"], "keywords": ["gentle", "safe", "soft", "easy-clean", "parent-approved"], "pains": ["messy mealtimes", "products you don't trust on baby skin", "no free hands, ever"], "benefits": ["calmer, cleaner routines", "gentle on delicate skin", "one less thing to worry about"], "tags": ["momlife", "babymusthaves", "parenting", "newmom", "kidfinds"], "sample": "Silicone Suction Bowl"}, "auto": {"name": "Car Accessories", "short": "Car", "colors": ["#f1f5f9", "#cbd5e1", "#334155", "#0f172a"], "keywords": ["clean car", "organized", "safe drive", "compact", "durable"], "pains": ["a messy car interior", "phone sliding off the dash", "crumbs in every corner"], "benefits": ["a car that feels new again", "everything within reach", "safer, calmer drives"], "tags": ["caraccessories", "cardetailing", "carhacks", "driving", "carfinds"], "sample": "Mini Car Vacuum"}}, "tools": {"caption-generator": ["Caption Generator", "5 ready-to-post captions with hooks, CTA and hashtags"], "hook-generator": ["3-Second Hook Generator", "10 scroll-stopping opening lines for Shorts, TikTok and Reels"], "price-calculator": ["Price & Margin Calculator", "Suggested selling price from cost, fees, shipping and target margin"], "discount-calculator": ["Discount & Bundle Calculator", "Final price, savings and bundle pricing in one click"], "hashtag-generator": ["Hashtag Generator", "30 grouped hashtags: niche, product and discovery"], "script-generator": ["15s / 30s Video Script", "Timed script with hook, demo, proof and CTA beats"], "product-description": ["Product Description Writer", "Benefit-led listing copy with bullets and FAQ teaser"], "faq-generator": ["FAQ Generator", "8 customer questions answered before they ask"], "thumbnail-text": ["Thumbnail Text + PNG", "Big readable cover text, downloadable 1080x1920 PNG"], "promo-planner": ["7-Day Promo Planner", "A week of posts, offers and reminders around your sale"]}, "designs": {"sale-banner": ["Sale Banner", "BIG SALE", "Up to 50% off today", "Shop now", 1080, 1350], "price-list": ["Price List", "PRICE LIST", "Clear prices, no surprises", "Order today", 1080, 1350], "new-arrival": ["New Arrival", "JUST LANDED", "Fresh in store this week", "Be first", 1080, 1350], "flash-sale": ["Flash Sale", "FLASH SALE", "24 hours only", "Grab yours", 1080, 1920], "combo-deal": ["Combo Deal", "COMBO DEAL", "Buy more, save more", "Save today", 1080, 1350], "customer-review": ["Customer Review", "LOVED BY CUSTOMERS", "Real words, real results", "Try it too", 1080, 1350], "before-after": ["Before / After", "BEFORE \u2192 AFTER", "See the difference", "Start now", 1080, 1350], "story-promo": ["Story Promo", "TODAY ONLY", "Tap to see the deal", "Swipe up", 1080, 1920], "livestream-cover": ["Livestream Cover", "LIVE TODAY", "Deals, demos and giveaways", "Join live", 1080, 1920], "thank-you": ["Thank You Card", "THANK YOU", "Thanks for supporting our shop", "See you again", 1080, 1080]}};const grid=document.getElementById('grid');let items=[];
+for(const [nk,niche] of Object.entries(DATA.niches)){
+ for(const [tk,[tn,td]] of Object.entries(DATA.tools))items.push({kind:'tool',nk,tk,title:niche.short+' '+tn,desc:td});
+ for(const [dk,dt] of Object.entries(DATA.designs))items.push({kind:'design',nk,dk,title:niche.short+' '+dt[0],desc:dt[4]+'x'+dt[5]+' editable SVG'});
+}
+function render(){const q=document.getElementById('q').value.toLowerCase(),k=document.getElementById('kind').value,n=document.getElementById('niche').value;
+ const list=items.filter(i=>(!q||i.title.toLowerCase().includes(q))&&(!k||i.kind===k)&&(!n||i.nk===n));
+ document.getElementById('count').textContent=list.length+' of 200 shown';
+ grid.innerHTML=list.map((i,idx)=>`<a class="tile" href="#" data-i="${items.indexOf(i)}"><span class="badge">${i.kind}</span><h3>${esc(i.title)}</h3><p>${esc(i.desc)}</p></a>`).join('');
+ grid.querySelectorAll('.tile').forEach(t=>t.onclick=e=>{e.preventDefault();openItem(items[+t.dataset.i])});}
+function openItem(i){const ws=document.getElementById('workspace');ws.style.display='';
+ document.getElementById('ws-title').textContent=i.title;const b=document.getElementById('ws-body');
+ if(i.kind==='tool')mountTool(b,i.tk,DATA.niches[i.nk]);
+ else{const svg=designSVG(DATA.niches[i.nk],DATA.designs[i.dk]);
+  b.innerHTML='<div style="max-width:360px">'+svg.replace('<svg ','<svg style="width:100%;height:auto;border-radius:12px" ')+'</div><button id="dl">Download SVG</button><p>Edit the text in Canva, Figma, Illustrator or any text editor.</p>';
+  b.querySelector('#dl').onclick=()=>{const a=document.createElement('a');a.download=i.nk+'-'+i.dk+'.svg';
+   a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.click()};}
+ ws.scrollIntoView({behavior:'smooth'});}
+['q','kind','niche'].forEach(id=>document.getElementById(id).addEventListener('input',render));render();</script></body></html>
